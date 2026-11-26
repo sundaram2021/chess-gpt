@@ -16,16 +16,16 @@ const catalog = globalForAuth.__chessGPTCatalog ??= new AsyncLocalStorage();
 
 export function getAccountModels(request: Request) {
   return catalog.run({}, async () => {
-    const response = await chatgptAuth.handler(request);
+    const response = await getChatGPTAuth().handler(request);
     if (!response.ok) return response;
     return Response.json({ ...(await response.json()), variants: catalog.getStore()?.variants ?? {} },
       { headers: { "Cache-Control": "private, no-store" } });
   });
 }
 
-export const chatgptAuth: ChatGPTHandler =
-  globalForAuth.__chessGPTAuth ??
-  createChatGPTHandler({
+export function getChatGPTAuth(): ChatGPTHandler {
+  return globalForAuth.__chessGPTAuth ??= createChatGPTHandler({
+    // The SDK's default session store lives only in this server process.
     secret: process.env.LWC_SECRET,
     fetch: async (input, init) => {
       const response = await fetch(input, init);
@@ -38,6 +38,4 @@ export const chatgptAuth: ChatGPTHandler =
     // The upstream catalog is filtered by Codex CLI compatibility.
     clientVersion: process.env.CODEX_CLIENT_VERSION?.trim() || "0.172.0",
   });
-
-// Both API route bundles must use the same in-process session store.
-globalForAuth.__chessGPTAuth = chatgptAuth;
+}

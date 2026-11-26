@@ -14,6 +14,7 @@ import {
   applyMoveToSnapshot,
   createInitialSnapshot,
   deriveGameOverState,
+  restoreChess,
 } from "@/lib/chess-status-helpers";
 import { playChessSound } from "@/lib/sound-helpers";
 import type {
@@ -46,7 +47,7 @@ export function useChessGame({
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [pendingPromotion, setPendingPromotion] = useState<PendingPromotion | null>(null);
 
-  const chess = useMemo(() => new Chess(snapshot.fen), [snapshot.fen]);
+  const chess = useMemo(() => restoreChess(snapshot), [snapshot]);
   const playerColor = config.playerColor;
   const aiColor: SideColor = playerColor === "w" ? "b" : "w";
   const gameOver = useMemo(

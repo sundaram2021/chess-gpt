@@ -9,6 +9,18 @@ import type {
 
 export const STARTING_FEN = new Chess().fen();
 
+// Older saves have a full move list but only the last ply in their PGN.
+export function restoreChess(snapshot: PersistedGameState): Chess {
+  const chess = new Chess();
+  try {
+    for (const { san } of snapshot.moves) chess.move(san, { strict: true });
+    if (chess.fen() === snapshot.fen) return chess;
+  } catch {
+    // A partial history must not award a draw for a different position.
+  }
+  return new Chess(snapshot.fen);
+}
+
 export function createInitialSnapshot(
   initialGame: PersistedGameState | null,
 ): PersistedGameState {
@@ -28,7 +40,7 @@ export function applyMoveToSnapshot(
   to: Square,
   promotion?: PromotionPiece,
 ): { snapshot: PersistedGameState; chess: Chess; isCapture: boolean } | null {
-  const nextChess = new Chess(current.fen);
+  const nextChess = restoreChess(current);
   try {
     const applied = nextChess.move({ from, to, promotion });
     if (!applied) return null;

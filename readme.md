@@ -29,6 +29,12 @@ bun dev
 ## Architecture Notes
 
 - **Server Components for all pages**: `app/page.tsx` and `app/play/page.tsx` are React Server Components.
-- **No API keys or database**: Authentication and model execution route through `app/api/chatgpt/[...lwc]/route.ts` and `chatgptAuth.proxyFetch(request)` in `app/api/chess-move/route.ts`. Match configuration and ongoing game state persist in `localStorage`.
+- **Persistence**: Login sessions use the SDK’s in-memory store in both development and production. Sessions are local to one server process and are lost when it restarts. Match configuration and move history stay in the player's browser.
 - **Reasoning effort**: Match setup offers the levels advertised for the selected model. The choice is saved with the match and forwarded on each turn. When no levels are reported, the provider default is used.
 - **Move validation**: The server derives legal SAN moves from the board, validates streamed model output with Zod and `chess.js`, and requests a correction for malformed or illegal moves. Failed turns leave the board unchanged for retry.
+
+## Production setup and staging check
+
+Set `LWC_SECRET` in the server environment using `openssl rand -hex 32`. No external session service is required.
+
+On staging, sign in, start a match, and refresh. The same running server should recognize the session. After a server restart, sign in again and use Resume Match to continue from the saved board.

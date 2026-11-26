@@ -5,7 +5,7 @@ import {
   ChatGPTProxyError,
   createChatGPTProxyProvider,
 } from "@opencoredev/loginwithchatgpt-ai";
-import { chatgptAuth } from "@/lib/chatgpt-auth";
+import { getChatGPTAuth } from "@/lib/chatgpt-auth";
 import {
   aiMoveOutputSchema,
   chessMoveRequestSchema,
@@ -29,6 +29,7 @@ function isUnauthorizedError(error: unknown): boolean {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const chatgptAuth = getChatGPTAuth();
   const session = await chatgptAuth.getSession(request);
   if (session.status !== "authenticated") {
     return NextResponse.json(
