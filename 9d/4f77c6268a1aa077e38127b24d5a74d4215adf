@@ -1,0 +1,33 @@
+app/api/chatgpt/[...lwc]/route.ts
+  s_c48d04c4523040::t_f442af66195c99 1,4,7
+readme.md
+  s_c48d04c4523040::t_82c1082c0f8bec 32,38,40
+  s_c48d04c4523040::t_f442af66195c99 35-37,39
+app/api/chess-move/route.ts
+  s_c48d04c4523040::t_f442af66195c99 8,32
+hooks/use-chess-game.ts
+  s_c48d04c4523040::t_a014907918b5b4 17,50
+lib/chatgpt-auth.ts
+  s_c48d04c4523040::t_f442af66195c99 19,26-27
+  s_c48d04c4523040::t_82c1082c0f8bec 28
+.env.example
+  s_c48d04c4523040::t_82c1082c0f8bec 1
+lib/chess-status-helpers.ts
+  s_c48d04c4523040::t_a014907918b5b4 12-23,43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9d4f77c6268a1aa077e38127b24d5a74d4215adf",
+  "prompts": {},
+  "sessions": {
+    "s_c48d04c4523040": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de8063385ffe1uXfCDz5A5yiOt",
+        "model": "unknown"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
