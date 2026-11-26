@@ -1,40 +1,24 @@
-# ChessGPT — AI-Powered Chess (Next.js App Router)
+# ChessGPT
 
-ChessGPT is a two-page Next.js App Router chess web application where users sign in with their ChatGPT account (`@opencoredev/loginwithchatgpt-*`), choose a model available through Codex, pick White or Black, and play a full game of chess with strict `chess.js` validation, Zod-typed AI moves, custom Staunton SVG pieces, and Web Audio sound effects.
+Play chess against a model from your own ChatGPT account. Pick your opponent, choose White or Black, and see how the model handles your next move. No OpenAI API key is needed.
 
-## Quick Start
+![ChessGPT home screen with New Match and Resume Match buttons](docs/chessgpt-home.png)
 
-1. Install dependencies with Bun:
+## Play a match
+
+1. Sign in with ChatGPT and select **New Match**.
+2. Choose a model available through Codex on your account. If it offers reasoning levels, you can pick one before starting.
+3. Pick a side and play. Every move is checked against the rules of chess. To continue later, open **Resume Match** in the same browser.
+
+## Run locally
+
+With [Bun](https://bun.sh) installed:
 
 ```bash
 bun install
-```
-
-2. Create `.env.local` from `.env.example` and set a stable secret for session cookies:
-
-```bash
 cp .env.example .env.local
-# Generate a secret:
-openssl rand -hex 32
 ```
 
-3. Run the development server:
+Run `openssl rand -hex 32` and paste its output into `.env.local` as `LWC_SECRET`. Then run `bun dev` and open [localhost:3000](http://localhost:3000).
 
-```bash
-bun dev
-```
-
-4. Open `http://localhost:3000`, sign in with your ChatGPT account, choose any model from your session, pick your side, and start playing.
-
-## Architecture Notes
-
-- **Server Components for all pages**: `app/page.tsx` and `app/play/page.tsx` are React Server Components.
-- **Persistence**: Login sessions use the SDK’s in-memory store in both development and production. Sessions are local to one server process and are lost when it restarts. Match configuration and move history stay in the player's browser.
-- **Reasoning effort**: Match setup offers the levels advertised for the selected model. The choice is saved with the match and forwarded on each turn. When no levels are reported, the provider default is used.
-- **Move validation**: The server derives legal SAN moves from the board, validates streamed model output with Zod and `chess.js`, and requests a correction for malformed or illegal moves. Failed turns leave the board unchanged for retry.
-
-## Production setup and staging check
-
-Set `LWC_SECRET` in the server environment using `openssl rand -hex 32`. No external session service is required.
-
-On staging, sign in, start a match, and refresh. The same running server should recognize the session. After a server restart, sign in again and use Resume Match to continue from the saved board.
+Login sessions stay in server memory. If the server restarts, sign in again; your board and move history are saved in your browser.
