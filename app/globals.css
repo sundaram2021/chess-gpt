@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+:root {
+  --chessgpt-canvas: #f7f5f0;
+  --chessgpt-surface: #efece6;
+  --chessgpt-surface-alt: #e5e0d8;
+  --chessgpt-border: #d6d1c7;
+  --chessgpt-ink: #18181b;
+  --chessgpt-muted: #57534e;
+  --chessgpt-accent: #2d4f3e;
+  --chessgpt-accent-hover: #233e31;
+  --chessgpt-walnut: #5c4033;
+  --chessgpt-board-light: #efece6;
+  --chessgpt-board-dark: #5e7a69;
+  --chessgpt-last-light: #dfd2a5;
+  --chessgpt-last-dark: #7d8f63;
+  --chessgpt-selected-light: #cdd9cf;
+  --chessgpt-selected-dark: #426453;
+  --chessgpt-check: #b91c1c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--chessgpt-canvas);
+  color: var(--chessgpt-ink);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: #2d4f3e;
+  color: #f7f5f0;
+}
