@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { createCodexFetch } from "@/lib/codex-fetch";
 import { readModelVariants, type ModelVariants } from "@/lib/model-effort";
 import {
   createChatGPTHandler,
@@ -13,6 +14,7 @@ const globalForAuth = globalThis as typeof globalThis & {
 // The SDK returns only slugs. Retain public effort metadata from the same
 // authenticated catalog response, scoped to this request (never across accounts).
 const catalog = globalForAuth.__chessGPTCatalog ??= new AsyncLocalStorage();
+const codexFetch = createCodexFetch();
 
 export function getAccountModels(request: Request) {
   return catalog.run({}, async () => {
@@ -28,14 +30,12 @@ export function getChatGPTAuth(): ChatGPTHandler {
     // The SDK's default session store lives only in this server process.
     secret: process.env.LWC_SECRET,
     fetch: async (input, init) => {
-      const response = await fetch(input, init);
+      const response = await codexFetch(input, init);
       const store = catalog.getStore();
       if (store && response.ok && new URL(input instanceof Request ? input.url : input.toString()).pathname.endsWith("/models")) {
         store.variants = readModelVariants(await response.clone().json());
       }
       return response;
     },
-    // The upstream catalog is filtered by Codex CLI compatibility.
-    clientVersion: process.env.CODEX_CLIENT_VERSION?.trim() || "0.172.0",
   });
 }

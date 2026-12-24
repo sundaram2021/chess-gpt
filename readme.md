@@ -22,3 +22,5 @@ cp .env.example .env.local
 Run `openssl rand -hex 32` and paste its output into `.env.local` as `LWC_SECRET`. Then run `bun dev` and open [localhost:3000](http://localhost:3000).
 
 Login sessions stay in server memory. If the server restarts, sign in again; your board and move history are saved in your browser.
+
+Opening **New Match** fetches your account’s current Codex models. The server checks npm for the latest stable `@openai/codex` version on demand, at most once per hour after a successful lookup. If npm is unavailable it keeps the last known version and retries after a minute. Leave `CODEX_CLIENT_VERSION` unset for automatic updates; setting it pins a specific version.
