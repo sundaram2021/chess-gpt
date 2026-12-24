@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoginWithChatGPT } from "@opencoredev/loginwithchatgpt-react";
 import { useChessGPTAuth } from "@/components/providers";
-import { ChessPiece } from "@/components/chess/chess-piece";
+import { Brand } from "@/components/brand";
+import { OpeningPreview } from "./opening-preview";
 import { MatchSetupModal } from "@/components/modals/match-setup-modal";
 import { loadMatchConfig } from "@/lib/storage-helpers";
 
 export function HomeHero() {
   const router = useRouter();
+  const help = useRef<HTMLDialogElement>(null);
   const { isAuthenticated, isLoading, user, signOut } = useChessGPTAuth();
   const [setupOpen, setSetupOpen] = useState(false);
   const [hasSavedMatch, setHasSavedMatch] = useState(false);
@@ -19,98 +21,83 @@ export function HomeHero() {
   }, [isAuthenticated, setupOpen]);
 
   return (
-    <main className="flex h-dvh w-full flex-col justify-between overflow-hidden bg-[#F7F5F0] px-6 py-6 text-[#18181B] sm:px-10 sm:py-8">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D6D1C7] bg-[#EFECE6] p-1">
-            <ChessPiece type="n" color="b" />
-          </div>
-          <span className="font-serif text-2xl tracking-tight">ChessGPT</span>
-        </div>
-
-        {isAuthenticated && (
-          <div className="flex items-center gap-3">
-            {user?.email && (
-              <span className="hidden text-xs text-[#57534E] sm:inline">
-                {user.email}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => void signOut()}
-              className="rounded-lg border border-[#D6D1C7] bg-[#EFECE6] px-3 py-1.5 text-xs font-medium text-[#18181B] transition-colors hover:bg-[#E5E0D8]"
-            >
-              Sign Out
+    <main className="mx-auto flex min-h-dvh max-w-[1280px] flex-col px-5 sm:px-10 lg:px-16">
+      <header className="flex items-center justify-between border-b border-rule py-5 sm:py-6">
+        <Brand />
+        <div className="flex items-center gap-5 text-sm font-medium">
+          <button aria-label="How to play" className="flex items-center gap-2 p-1 hover:text-pine" onClick={() => help.current?.showModal()}>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+              <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
+            </svg>
+            <span className={isAuthenticated ? "hidden sm:inline" : ""}>How to play</span>
+          </button>
+          {isAuthenticated && (
+            <button onClick={() => void signOut()} className="border-l border-rule pl-4 text-stone-600 hover:underline">
+              Sign out
             </button>
-          </div>
-        )}
-      </header>
-
-      <section className="mx-auto flex w-full max-w-2xl flex-col items-center text-center">
-        <div className="mb-6 flex items-center gap-2 rounded-full border border-[#D6D1C7] bg-[#EFECE6] px-3.5 py-1.5 text-xs font-medium tracking-wide text-[#2D4F3E]">
-          <span>CHATGPT-POWERED CHESS</span>
-        </div>
-
-        <h1 className="font-serif text-6xl leading-[0.98] tracking-tight text-[#18181B] sm:text-7xl">
-          ChessGPT
-        </h1>
-
-        <p className="mt-5 max-w-lg text-base leading-relaxed text-[#57534E] sm:text-lg">
-          Play a full tournament-grade game of chess against any OpenAI model
-          available in your ChatGPT session.
-        </p>
-
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          {isLoading ? (
-            <div className="h-11 w-52 animate-pulse rounded-lg bg-[#E5E0D8]" />
-          ) : isAuthenticated ? (
-            <>
-              <button
-                type="button"
-                onClick={() => setSetupOpen(true)}
-                className="rounded-lg bg-[#2D4F3E] px-6 py-3 text-sm font-medium text-[#FAF8F4] transition-colors hover:bg-[#233E31]"
-              >
-                New Match
-              </button>
-              {hasSavedMatch && (
-                <button
-                  type="button"
-                  onClick={() => router.push("/play")}
-                  className="rounded-lg border border-[#D6D1C7] bg-[#EFECE6] px-5 py-3 text-sm font-medium text-[#18181B] transition-colors hover:bg-[#E5E0D8]"
-                >
-                  Resume Match
-                </button>
-              )}
-            </>
-          ) : (
-            <div className="rounded-xl border border-[#D6D1C7] bg-[#EFECE6] p-2">
-              <LoginWithChatGPT onAuthenticated={() => window.location.replace("/")} />
-            </div>
           )}
         </div>
+      </header>
 
-        <div
-          aria-hidden="true"
-          className="mt-10 grid grid-cols-6 gap-2 rounded-xl border border-[#D6D1C7] bg-[#EFECE6] p-3"
-        >
-          {(["r", "n", "b", "q", "k", "p"] as const).map((piece, idx) => (
-            <div
-              key={piece}
-              className={`flex h-10 w-10 items-center justify-center rounded-md p-1 sm:h-11 sm:w-11 ${
-                idx % 2 === 0 ? "bg-[#F7F5F0]" : "bg-[#5E7A69]"
-              }`}
-            >
-              <ChessPiece type={piece} color={idx % 2 === 0 ? "b" : "w"} />
-            </div>
-          ))}
+      <section className="flex flex-1 flex-col items-center justify-center gap-10 py-10 lg:flex-row lg:justify-between lg:gap-12 lg:px-5 lg:py-12">
+        <div className="max-w-full text-center lg:max-w-[50%] lg:shrink-0 lg:text-left">
+          <div className="mb-5 flex items-center justify-center gap-3 font-mono text-[11px] font-medium tracking-[0.14em] text-pine uppercase lg:justify-start">
+            <span className="h-px w-8 bg-pine" />
+            Human vs. AI
+          </div>
+          <h1 className="font-serif text-[clamp(3.4rem,15vw,5rem)] leading-[0.98] tracking-[-0.035em] text-[#172720] lg:text-[clamp(5rem,7.6vw,6.8rem)]">
+            Play chess<br />with <em className="text-pine">ChatGPT.</em>
+          </h1>
+          <p className="mx-auto mt-6 max-w-[390px] text-base leading-relaxed text-stone-600 lg:mx-0 lg:text-lg">
+            Choose an OpenAI model, pick your side, and see how it responds to your next move.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            {isLoading ? (
+              <div className="h-14 w-64 animate-pulse rounded-xl bg-stone-200" />
+            ) : isAuthenticated ? (
+              <>
+                <button onClick={() => setSetupOpen(true)} className="rounded-xl bg-pine px-7 py-4 text-sm font-semibold text-white transition hover:bg-[#17392d]">
+                  New match
+                </button>
+                {hasSavedMatch && (
+                  <button onClick={() => router.push("/play")} className="rounded-xl border border-stone-300 px-6 py-4 text-sm font-semibold hover:border-pine">
+                    Resume match
+                  </button>
+                )}
+              </>
+            ) : (
+              <LoginWithChatGPT
+                className="chess-login"
+                label="Sign in with ChatGPT"
+                consent={{ appName: "ChessGPT" }}
+                onAuthenticated={() => window.location.replace("/")}
+              />
+            )}
+          </div>
+          <p className="mt-4 max-w-full break-all text-xs text-stone-600">
+            {isAuthenticated ? user?.email : "Use your ChatGPT account. No API key needed."}
+          </p>
         </div>
+        <OpeningPreview />
       </section>
 
-      <footer className="mx-auto flex w-full max-w-5xl items-center justify-between border-t border-[#E5E0D8] pt-4 text-xs text-[#57534E]">
-        <span>No API key required · Session-scoped models</span>
-        <span className="font-mono">d4 · Nf6 · c4</span>
+      <footer className="flex items-center justify-between border-t border-rule py-5 text-xs text-stone-600">
+        <span>ChessGPT · Built with OpenAI</span>
+        <a href="https://github.com/sundaram2021/chess-gpt" className="hover:underline">GitHub ↗</a>
       </footer>
 
+      <dialog ref={help} aria-labelledby="help-title" className="m-auto max-w-[min(90vw,420px)] rounded-2xl bg-[#F7F5F0] p-7 backdrop:bg-black/40">
+        <h2 id="help-title" className="font-serif text-4xl">How to play</h2>
+        <ol className="my-6 list-decimal space-y-4 pl-5 text-sm leading-relaxed text-stone-700 marker:text-pine">
+          <li>Sign in with ChatGPT and select New match.</li>
+          <li>Choose a model from your account and pick a side. White moves first.</li>
+          <li>Tap a piece to see legal moves, then tap its destination. You can also drag pieces on desktop.</li>
+          <li>Close the tab to pause. Select Resume match in the same browser to continue.</li>
+        </ol>
+        <form method="dialog">
+          <button className="w-full rounded-xl bg-pine py-3 text-sm font-semibold text-white">Got it</button>
+        </form>
+      </dialog>
       <MatchSetupModal open={setupOpen} onClose={() => setSetupOpen(false)} />
     </main>
   );

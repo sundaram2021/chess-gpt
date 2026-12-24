@@ -6,6 +6,10 @@ import { CapturedPieces } from "@/components/play/captured-pieces";
 import type { BoardSquareData, CapturedSummary, SideColor } from "@/types/chess";
 
 interface ChessBoardProps {
+  model: string;
+  turn: SideColor | null;
+  thinking: boolean;
+  turnNumber: number;
   squares: BoardSquareData[];
   selectedSquare: Square | null;
   lastMove: { from: Square; to: Square } | null;
@@ -19,6 +23,10 @@ interface ChessBoardProps {
 }
 
 export function ChessBoard({
+  model,
+  turn,
+  thinking,
+  turnNumber,
   squares,
   selectedSquare,
   lastMove,
@@ -30,14 +38,21 @@ export function ChessBoard({
   onSelectSquare,
   onDropMove,
 }: ChessBoardProps) {
+  const opponent = playerColor === "w" ? "b" : "w";
   return (
-    <div className="w-full max-w-[min(88vw,74dvh,640px)]">
-      <CapturedPieces label="AI captures" pieceColor={playerColor} pieces={playerColor === "w" ? captured.capturedByBlack : captured.capturedByWhite} />
-      <div className="rounded-xl border border-[#C7C0B3] bg-[#E5E0D8] p-2 shadow-sm sm:p-3">
+    <div className="w-full min-w-0 max-w-[min(70dvh,656px)] max-sm:max-w-[560px]">
+      <CapturedPieces
+        name={model}
+        active={turn === opponent}
+        thinking={thinking}
+        turnNumber={turnNumber}
+        pieceColor={playerColor}
+        pieces={playerColor === "w" ? captured.capturedByBlack : captured.capturedByWhite}
+      />
       <div
         role="grid"
         aria-label="Chessboard"
-        className="grid aspect-square w-full grid-cols-8 overflow-hidden rounded-lg border border-[#3E5246]"
+        className="board-frame grid aspect-square w-full grid-cols-8"
       >
         {squares.map((sq) => {
           const target = legalTargets.get(sq.square);
@@ -63,8 +78,12 @@ export function ChessBoard({
           );
         })}
       </div>
-      </div>
-      <CapturedPieces label="Your captures" pieceColor={playerColor === "w" ? "b" : "w"} pieces={playerColor === "w" ? captured.capturedByWhite : captured.capturedByBlack} />
+      <CapturedPieces
+        name="You"
+        active={turn === playerColor}
+        pieceColor={opponent}
+        pieces={playerColor === "w" ? captured.capturedByWhite : captured.capturedByBlack}
+      />
     </div>
   );
 }

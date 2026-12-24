@@ -10,10 +10,10 @@
   --chessgpt-accent: #2d4f3e;
   --chessgpt-accent-hover: #233e31;
   --chessgpt-walnut: #5c4033;
-  --chessgpt-board-light: #efece6;
-  --chessgpt-board-dark: #5e7a69;
+  --chessgpt-board-light: #f1ebdb;
+  --chessgpt-board-dark: #799683;
   --chessgpt-last-light: #dfd2a5;
-  --chessgpt-last-dark: #7d8f63;
+  --chessgpt-last-dark: #aeae6f;
   --chessgpt-selected-light: #cdd9cf;
   --chessgpt-selected-dark: #426453;
   --chessgpt-check: #b91c1c;
@@ -34,4 +34,46 @@ body {
 ::selection {
   background-color: #2d4f3e;
   color: #f7f5f0;
+}
+
+@theme inline {
+  --font-serif: var(--display), Georgia, serif;
+  --font-sans: var(--body), Arial, sans-serif;
+  --font-mono: var(--notation), monospace;
+  --color-pine: #214d3c;
+  --color-rule: #dadbd1;
+}
+
+button:not(:disabled), select:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-pine);
+  outline-offset: 3px;
+}
+
+.chess-login.lwc-root {
+  min-width: 0;
+  max-width: 100%;
+  font-family: inherit;
+}
+
+.chess-login .lwc-btn {
+  background: var(--color-pine);
+  color: white;
+  border-radius: 12px;
+  padding: 17px 26px;
+  box-shadow: 0 2px 4px #132d211a;
+}
+
+.chess-login .lwc-btn:hover:not(:disabled) {
+  background: #17392d;
+  box-shadow: 0 4px 10px #132d2124;
+}
+
+.board-frame {
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px #203e3026, 0 16px 36px -16px #203e3040;
 }

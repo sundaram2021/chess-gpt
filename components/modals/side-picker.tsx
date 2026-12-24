@@ -17,7 +17,7 @@ export function SidePicker({ value, onChange }: SidePickerProps) {
   return (
     <div className="mt-5">
       <span className="text-xs font-semibold uppercase tracking-wider text-[#57534E]">
-        Choose Your Side
+        Your side
       </span>
       <div className="mt-2.5 grid grid-cols-2 gap-3">
         {OPTIONS.map((option) => {
@@ -26,14 +26,15 @@ export function SidePicker({ value, onChange }: SidePickerProps) {
             <button
               key={option.color}
               type="button"
+              aria-pressed={active}
               onClick={() => onChange(option.color)}
-              className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
+              className={`flex flex-col items-center gap-2 rounded-xl border p-2 text-center sm:flex-row sm:p-3 sm:text-left transition-colors ${
                 active
-                  ? "border-[#2D4F3E] bg-[#E5E0D8]"
-                  : "border-[#D6D1C7] bg-[#FAF8F4] hover:bg-[#EFECE6]"
+                  ? "border-pine bg-[#deeadf]"
+                  : "border-rule bg-white hover:bg-[#EFECE6]"
               }`}
             >
-              <div className="h-9 w-9 shrink-0 rounded-lg border border-[#D6D1C7] bg-[#EFECE6] p-1">
+              <div className="h-9 w-9 shrink-0">
                 <ChessPiece type="k" color={option.color} />
               </div>
               <div>

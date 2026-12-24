@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SidePicker } from "@/components/modals/side-picker";
 import {
@@ -16,6 +16,7 @@ interface MatchSetupModalProps {
 }
 
 export function MatchSetupModal({ open, onClose }: MatchSetupModalProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [models, setModels] = useState<string[]>([]);
   const [variants, setVariants] = useState<Record<string, ModelVariants>>({});
@@ -29,6 +30,7 @@ export function MatchSetupModal({ open, onClose }: MatchSetupModalProps) {
 
   useEffect(() => {
     if (!open) return;
+    dialog.current?.showModal();
     let active = true;
     setLoading(true);
     setError(null);
@@ -89,29 +91,29 @@ export function MatchSetupModal({ open, onClose }: MatchSetupModalProps) {
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialog}
+      onCancel={onClose}
       aria-labelledby="match-setup-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181B]/45 p-4"
+      className="m-auto max-h-[90dvh] w-[min(92vw,460px)] rounded-2xl bg-[#F7F5F0] text-[#18181B] shadow-xl backdrop:bg-black/40"
     >
-      <div className="max-h-full w-full max-w-md overflow-y-auto rounded-2xl border border-[#D6D1C7] bg-[#F7F5F0] p-6 shadow-xl">
+      <div className="p-5 sm:p-7">
         <div className="flex items-start justify-between">
           <div>
-            <h2 id="match-setup-title" className="font-serif text-3xl text-[#18181B]">
-              Configure Match
+            <h2 id="match-setup-title" className="font-serif text-4xl text-[#18181B]">
+              New match
             </h2>
             <p className="mt-1 text-xs text-[#57534E]">
-              Choose a model available through Codex on your ChatGPT account, then pick your side.
+              Choose your opponent and side.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close match setup"
-            className="rounded-lg border border-[#D6D1C7] bg-[#EFECE6] px-2.5 py-1 text-xs font-medium text-[#57534E] hover:bg-[#E5E0D8]"
+            className="rounded-lg border border-[#D6D1C7] bg-[#EFECE6] size-9 text-xl font-medium text-[#57534E] hover:bg-[#E5E0D8]"
           >
-            Esc
+            ×
           </button>
         </div>
 
@@ -120,7 +122,7 @@ export function MatchSetupModal({ open, onClose }: MatchSetupModalProps) {
             htmlFor="model-search"
             className="text-xs font-semibold uppercase tracking-wider text-[#57534E]"
           >
-            AI Opponent Model ({models.length})
+            Opponent ({models.length})
           </label>
 
           {models.length > 6 && (
@@ -149,7 +151,7 @@ export function MatchSetupModal({ open, onClose }: MatchSetupModalProps) {
               <button type="button" className="ml-2 underline" onClick={() => setAttempt((n) => n + 1)}>Retry</button>
             </p>
           ) : (
-            <div className="mt-2.5 max-h-44 space-y-1.5 overflow-y-auto rounded-xl border border-[#D6D1C7] bg-[#EFECE6] p-2">
+            <div className="mt-2.5 max-h-44 space-y-1.5 overflow-y-auto pr-1">
               {filteredModels.length === 0 ? (
                 <p className="px-2 py-3 text-center text-xs text-[#57534E]">
                   No matching models found.
@@ -163,10 +165,10 @@ export function MatchSetupModal({ open, onClose }: MatchSetupModalProps) {
                       type="button"
                       aria-pressed={active}
                       onClick={() => { setSelectedModel(slug); setEffort(variants[slug]?.preferred); }}
-                      className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-mono text-xs transition-colors ${
+                      className={`flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-left font-mono text-sm transition-colors ${
                         active
-                          ? "bg-[#2D4F3E] text-[#FAF8F4]"
-                          : "bg-[#F7F5F0] text-[#18181B] hover:bg-[#E5E0D8]"
+                          ? "border-pine bg-[#deeadf] text-pine"
+                          : "border-rule bg-white text-[#18181B] hover:bg-[#E5E0D8]"
                       }`}
                     >
                       <span className="truncate">{slug}</span>
@@ -196,11 +198,11 @@ export function MatchSetupModal({ open, onClose }: MatchSetupModalProps) {
           type="button"
           onClick={handleStart}
           disabled={!selectedModel || loading}
-          className="mt-6 w-full rounded-xl bg-[#2D4F3E] py-3 text-sm font-semibold text-[#FAF8F4] transition-colors hover:bg-[#233E31] disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-6 w-full rounded-xl bg-pine py-3.5 text-sm font-semibold text-[#FAF8F4] transition-colors hover:bg-[#233E31] disabled:cursor-not-allowed disabled:opacity-50"
         >
           Start Match
         </button>
       </div>
-    </div>
+    </dialog>
   );
 }
