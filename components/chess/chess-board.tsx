@@ -1,5 +1,6 @@
 "use client";
 
+import { BoardView } from "./board-view";
 import type { Square } from "chess.js";
 import { BoardSquare } from "@/components/chess/board-square";
 import { CapturedPieces } from "@/components/play/captured-pieces";
@@ -40,7 +41,7 @@ export function ChessBoard({
 }: ChessBoardProps) {
   const opponent = playerColor === "w" ? "b" : "w";
   return (
-    <div className="w-full min-w-0 max-w-[min(70dvh,656px)] max-sm:max-w-[560px]">
+    <div className="w-full min-w-0 max-w-[min(68dvh,680px)] max-sm:max-w-[560px]">
       <CapturedPieces
         name={model}
         active={turn === opponent}
@@ -49,35 +50,37 @@ export function ChessBoard({
         pieceColor={playerColor}
         pieces={playerColor === "w" ? captured.capturedByBlack : captured.capturedByWhite}
       />
-      <div
-        role="grid"
-        aria-label="Chessboard"
-        className="board-frame grid aspect-square w-full grid-cols-8"
-      >
-        {squares.map((sq) => {
-          const target = legalTargets.get(sq.square);
-          const isLastMove =
-            lastMove !== null &&
-            (lastMove.from === sq.square || lastMove.to === sq.square);
-          const canDrag =
-            canInteract && sq.piece !== null && sq.piece.color === playerColor;
+      <BoardView squares={squares} selected={selectedSquare} checked={checkedKingSquare} lastMove={lastMove}>
+        <div
+          role="grid"
+          aria-label="Chessboard"
+          className="board-frame grid aspect-square w-full grid-cols-8"
+        >
+          {squares.map((sq) => {
+            const target = legalTargets.get(sq.square);
+            const isLastMove =
+              lastMove !== null &&
+              (lastMove.from === sq.square || lastMove.to === sq.square);
+            const canDrag =
+              canInteract && sq.piece !== null && sq.piece.color === playerColor;
 
-          return (
-            <BoardSquare
-              key={sq.square}
-              data={sq}
-              isSelected={selectedSquare === sq.square}
-              isLastMove={isLastMove}
-              isCheckedKing={checkedKingSquare === sq.square}
-              isLegalEmpty={Boolean(target && !target.isCapture)}
-              isLegalCapture={Boolean(target && target.isCapture)}
-              canDrag={canDrag}
-              onSelect={onSelectSquare}
-              onDropFrom={onDropMove}
-            />
-          );
-        })}
-      </div>
+            return (
+              <BoardSquare
+                key={sq.square}
+                data={sq}
+                isSelected={selectedSquare === sq.square}
+                isLastMove={isLastMove}
+                isCheckedKing={checkedKingSquare === sq.square}
+                isLegalEmpty={Boolean(target && !target.isCapture)}
+                isLegalCapture={Boolean(target && target.isCapture)}
+                canDrag={canDrag}
+                onSelect={onSelectSquare}
+                onDropFrom={onDropMove}
+              />
+            );
+          })}
+        </div>
+      </BoardView>
       <CapturedPieces
         name="You"
         active={turn === playerColor}

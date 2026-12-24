@@ -15,54 +15,49 @@ function getAudioContext(): AudioContext | null {
   return audioContext;
 }
 
-function playTone(
-  ctx: AudioContext,
-  frequency: number,
-  endFrequency: number,
-  durationSec: number,
-  volume: number,
-  type: OscillatorType,
-  delaySec = 0,
-): void {
-  const startTime = ctx.currentTime + delaySec;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
+// Blend a short contact transient with the decaying resonances of a wooden board.
+function knock(ctx: AudioContext, start: number, pitch: number, volume: number) {
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .16), ctx.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) {
+    const t = i / ctx.sampleRate;
+    const phase = 2 * Math.PI * pitch * t;
+    const click = (Math.random() - .5) * Math.exp(-480 * t);
+    const body = Math.sin(phase) * Math.exp(-45 * t);
+    const rim = Math.sin(phase * 2.71) * Math.exp(-90 * t);
+    samples[i] = volume * (click + body + .48 * rim);
+  }
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.connect(ctx.destination);
+  source.start(start);
+}
 
-  osc.type = type;
-  osc.frequency.setValueAtTime(frequency, startTime);
-  osc.frequency.exponentialRampToValueAtTime(endFrequency, startTime + durationSec);
-
-  gain.gain.setValueAtTime(0.0001, startTime);
-  gain.gain.linearRampToValueAtTime(volume, startTime + 0.008);
-  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + durationSec);
-
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(startTime);
-  osc.stop(startTime + durationSec + 0.02);
+function chime(ctx: AudioContext, start: number, frequency: number) {
+  const tone = ctx.createOscillator();
+  tone.frequency.value = frequency;
+  const envelope = ctx.createGain();
+  envelope.gain.setValueAtTime(0, start);
+  envelope.gain.linearRampToValueAtTime(.075, start + .012);
+  envelope.gain.exponentialRampToValueAtTime(.0001, start + .55);
+  tone.connect(envelope).connect(ctx.destination);
+  tone.start(start);
+  tone.stop(start + .56);
 }
 
 export function playChessSound(kind: ChessSoundKind, muted: boolean): void {
   if (muted) return;
   const ctx = getAudioContext();
   if (!ctx) return;
-
-  switch (kind) {
-    case "move":
-      playTone(ctx, 210, 115, 0.065, 0.14, "triangle");
-      break;
-    case "capture":
-      playTone(ctx, 290, 95, 0.085, 0.2, "triangle");
-      playTone(ctx, 165, 78, 0.07, 0.12, "sine", 0.02);
-      break;
-    case "check":
-      playTone(ctx, 520, 440, 0.11, 0.14, "sine");
-      playTone(ctx, 660, 580, 0.13, 0.12, "sine", 0.09);
-      break;
-    case "game-over":
-      playTone(ctx, 392, 370, 0.16, 0.13, "sine");
-      playTone(ctx, 494, 470, 0.18, 0.12, "sine", 0.13);
-      playTone(ctx, 587, 560, 0.28, 0.13, "sine", 0.27);
-      break;
+  const now = ctx.currentTime;
+  if (kind === "capture") {
+    knock(ctx, now, 540, .19);
+    knock(ctx, now + .075, 234, .32);
+    return;
+  }
+  knock(ctx, now, 325 + Math.random() * 30, .24);
+  if (kind === "check") chime(ctx, now + .06, 784);
+  if (kind === "game-over") {
+    [392, 494, 587, 784].forEach((hz, i) => chime(ctx, now + .09 * (i + 1), hz));
   }
 }

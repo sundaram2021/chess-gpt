@@ -39,17 +39,17 @@ export function HomeHero() {
         </div>
       </header>
 
-      <section className="flex flex-1 flex-col items-center justify-center gap-10 py-10 lg:flex-row lg:justify-between lg:gap-12 lg:px-5 lg:py-12">
+      <section className="flex flex-1 flex-col items-center justify-center gap-10 py-10 lg:flex-row lg:justify-between lg:gap-8 lg:py-12">
         <div className="max-w-full text-center lg:max-w-[50%] lg:shrink-0 lg:text-left">
           <div className="mb-5 flex items-center justify-center gap-3 font-mono text-[11px] font-medium tracking-[0.14em] text-pine uppercase lg:justify-start">
             <span className="h-px w-8 bg-pine" />
-            Human vs. AI
+            3D chess · Human vs. AI
           </div>
-          <h1 className="font-serif text-[clamp(3.4rem,15vw,5rem)] leading-[0.98] tracking-[-0.035em] text-[#172720] lg:text-[clamp(5rem,7.6vw,6.8rem)]">
+          <h1 className="font-serif text-[clamp(3.4rem,15vw,5rem)] leading-[0.98] tracking-[-0.035em] text-[#172720] lg:text-[clamp(4.6rem,7vw,6.3rem)]">
             Play chess<br />with <em className="text-pine">ChatGPT.</em>
           </h1>
           <p className="mx-auto mt-6 max-w-[390px] text-base leading-relaxed text-stone-600 lg:mx-0 lg:text-lg">
-            Choose an OpenAI model, pick your side, and see how it responds to your next move.
+            Pick an OpenAI opponent and play on a 3D board. Prefer a classic view? Switch to 2D anytime.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
             {isLoading ? (

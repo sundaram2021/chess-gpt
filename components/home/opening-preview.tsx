@@ -1,3 +1,4 @@
+import { BoardView } from "@/components/chess/board-view";
 import { useState } from "react";
 import { Chess } from "chess.js";
 import { ChessPiece } from "@/components/chess/chess-piece";
@@ -19,15 +20,17 @@ export function OpeningPreview() {
   const { name, moves, squares } = openings[index];
 
   return (
-    <figure className="w-full max-w-[min(55dvh,460px)] lg:max-w-[min(60dvh,508px)]">
-      <div aria-hidden="true" className="board-frame grid grid-cols-8">
-        {squares.map(({ square, isLight, piece }) => (
-          <div key={square} className={`aspect-square p-[9%] ${isLight ? "bg-(--chessgpt-board-light)" : "bg-(--chessgpt-board-dark)"}`}>
-            {piece && <ChessPiece {...piece} />}
-          </div>
-        ))}
-      </div>
-      <figcaption className="mt-5 flex items-center justify-between gap-1">
+    <figure className="w-full max-w-[min(55dvh,460px)] lg:max-w-[min(66dvh,580px)]">
+      <BoardView preview squares={squares}>
+        <div aria-hidden="true" className="board-frame grid grid-cols-8">
+          {squares.map(({ square, isLight, piece }) => (
+            <div key={square} className={`aspect-square p-[9%] ${isLight ? "bg-(--chessgpt-board-light)" : "bg-(--chessgpt-board-dark)"}`}>
+              {piece && <ChessPiece {...piece} />}
+            </div>
+          ))}
+        </div>
+      </BoardView>
+      <figcaption className="mt-3 flex items-center justify-between gap-1">
         <div aria-live="polite">
           <p className="text-sm font-semibold">{name}</p>
           <p className="mt-1 font-mono text-[10px] text-stone-600 sm:text-xs">{moves}</p>

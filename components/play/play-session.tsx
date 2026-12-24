@@ -2,6 +2,7 @@
 
 import { ChessBoard } from "@/components/chess/chess-board";
 import { Brand } from "@/components/brand";
+import { playChessSound } from "@/lib/sound-helpers";
 import { GameOverModal } from "@/components/modals/game-over-modal";
 import { PawnPromotionModal } from "@/components/modals/pawn-promotion-modal";
 import { ReauthModal } from "@/components/modals/reauth-modal";
@@ -46,7 +47,7 @@ export function PlaySession({
       <header className="flex items-center justify-between border-b border-rule py-4">
         <Brand />
         <div className="flex items-center gap-3 text-xs font-medium sm:gap-6 sm:text-sm">
-          <button onClick={onToggleSound} aria-pressed={!soundMuted} className="hover:text-pine">
+          <button onClick={() => { onToggleSound(); if (soundMuted) playChessSound("move", false); }} aria-pressed={!soundMuted} className="hover:text-pine">
             Sound: {soundMuted ? "Off" : "On"}
           </button>
           <button onClick={handleSignOutClick} className="border-l border-rule pl-3 text-stone-600 hover:underline sm:pl-6">
