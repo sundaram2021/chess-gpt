@@ -44,7 +44,7 @@ export function buildBoardSquares(
       const piece = chess.get(square);
       const fileIndex = FILES.indexOf(file);
       const rankNum = Number(rank);
-      const isLight = (fileIndex + rankNum) % 2 === 1;
+      const isLight = (fileIndex + rankNum) % 2 === 0;
 
       squares.push({
         square,

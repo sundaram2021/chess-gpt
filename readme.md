@@ -1,14 +1,23 @@
 # ChessGPT
 
-Play chess against a model from your own ChatGPT account. Pick your opponent, choose White or Black, and see how the model handles your next move. No OpenAI API key is needed.
+Play a 3D chess match against an OpenAI model from your ChatGPT account. No API key required.
 
-![ChessGPT home screen with New Match and Resume Match buttons](docs/chessgpt-home.png)
+![ChessGPT playing an opening on the homepage](docs/chessgpt-opening.gif)
+
+The homepage plays four openings one move at a time, with the notation below the board. Select **Pause** to study a position or **Play** to continue. The preview runs locally without contacting a model. [View a still image](docs/chessgpt-home.png).
 
 ## Play a match
 
-1. Sign in with ChatGPT and select **New Match**.
-2. Choose a model available through Codex on your account. If it offers reasoning levels, you can pick one before starting.
-3. Pick a side and play. Every move is checked against the rules of chess. To continue later, open **Resume Match** in the same browser.
+1. **Choose your opponent.** Sign in with ChatGPT, select **New match**, and choose a model available through Codex on your account. Some models offer a choice of reasoning effort.
+2. **Pick a side.** White moves first. Tap a piece to reveal legal moves, then tap a destination. On desktop, you can also drag and drop.
+3. **Continue later.** Close the tab and select **Resume match** in the same browser when you return.
+
+![3D match after 1. e4 e5, with highlighted squares and move history](docs/chessgpt-match.png)
+
+### Board and sound
+
+- The 3D board uses Three.js and requires WebGL 2. If you prefer reduced motion, the opening starts paused and moves update without sliding.
+- Listen for distinct wooden taps for your move and the model’s reply, a quick clatter for captures, and soft chimes for check and game end. The browser generates the stereo sounds locally. Use **Sound** to mute them; your choice is saved in this browser.
 
 ## Run locally
 

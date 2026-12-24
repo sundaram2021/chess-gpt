@@ -28,9 +28,9 @@ export function BoardSquare({
   onSelect,
   onDropFrom,
 }: BoardSquareProps) {
-  let bgClass = data.isLight ? "bg-[#EFECE6]" : "bg-[#5E7A69]";
+  let bgClass = data.isLight ? "bg-(--chessgpt-board-light)" : "bg-(--chessgpt-board-dark)";
   if (isLastMove) {
-    bgClass = data.isLight ? "bg-[#DFD2A5]" : "bg-[#7D8F63]";
+    bgClass = data.isLight ? "bg-(--chessgpt-last-light)" : "bg-(--chessgpt-last-dark)";
   }
   if (isSelected) {
     bgClass = data.isLight ? "bg-[#CDD9CF]" : "bg-[#426453]";
@@ -42,7 +42,7 @@ export function BoardSquare({
   const coordColor = isCheckedKing
     ? "text-[#FAF8F4]"
     : data.isLight
-      ? "text-[#5E7A69]"
+      ? "text-pine"
       : "text-[#EFECE6]";
 
   const handleDragStart = (event: DragEvent<HTMLDivElement>) => {
@@ -79,7 +79,7 @@ export function BoardSquare({
     >
       {data.rankLabel && (
         <span
-          className={`pointer-events-none absolute top-1 left-1.5 font-mono text-[10px] font-semibold leading-none sm:text-[11px] ${coordColor}`}
+          className={`pointer-events-none absolute top-0.5 left-0.5 sm:top-1 sm:left-1 font-mono text-[8px] font-semibold leading-none sm:text-[11px] ${coordColor}`}
         >
           {data.rankLabel}
         </span>
@@ -87,7 +87,7 @@ export function BoardSquare({
 
       {data.fileLabel && (
         <span
-          className={`pointer-events-none absolute right-1.5 bottom-1 font-mono text-[10px] font-semibold leading-none sm:text-[11px] ${coordColor}`}
+          className={`pointer-events-none absolute right-0.5 bottom-0.5 sm:right-1 sm:bottom-1 font-mono text-[8px] font-semibold leading-none sm:text-[11px] ${coordColor}`}
         >
           {data.fileLabel}
         </span>

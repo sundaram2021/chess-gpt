@@ -1,7 +1,8 @@
 "use client";
 
 import { ChessBoard } from "@/components/chess/chess-board";
-import { ChessPiece } from "@/components/chess/chess-piece";
+import { Brand } from "@/components/brand";
+import { playChessSound } from "@/lib/sound-helpers";
 import { GameOverModal } from "@/components/modals/game-over-modal";
 import { PawnPromotionModal } from "@/components/modals/pawn-promotion-modal";
 import { ReauthModal } from "@/components/modals/reauth-modal";
@@ -42,26 +43,25 @@ export function PlaySession({
   };
 
   return (
-    <main className="flex min-h-dvh w-full flex-col bg-[#F7F5F0] px-4 py-4 text-[#18181B] sm:px-8 sm:py-6">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between pb-4">
-        <button
-          type="button"
-          onClick={game.abortAndExit}
-          className="flex items-center gap-2.5 rounded-lg py-1 pr-2 transition-colors hover:text-[#2D4F3E]"
-        >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D6D1C7] bg-[#EFECE6] p-1">
-            <ChessPiece type="n" color="b" />
-          </div>
-          <span className="font-serif text-2xl tracking-tight">ChessGPT</span>
-        </button>
-
-        <span className="rounded-full border border-[#D6D1C7] bg-[#EFECE6] px-3 py-1 text-xs font-medium text-[#57534E]">
-          Playing as {config.playerColor === "w" ? "White" : "Black"}
-        </span>
+    <main className="mx-auto flex min-h-dvh max-w-[1280px] flex-col px-3 sm:px-10 lg:px-16">
+      <header className="flex items-center justify-between border-b border-rule py-4">
+        <Brand />
+        <div className="flex items-center gap-3 text-xs font-medium sm:gap-6 sm:text-sm">
+          <button onClick={() => { onToggleSound(); if (soundMuted) playChessSound("move", false); }} aria-pressed={!soundMuted} className="hover:text-pine">
+            Sound: {soundMuted ? "Off" : "On"}
+          </button>
+          <button onClick={handleSignOutClick} className="border-l border-rule pl-3 text-stone-600 hover:underline sm:pl-6">
+            Sign out
+          </button>
+        </div>
       </header>
 
-      <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-6 lg:flex-row lg:items-center">
+      <section className="flex flex-1 flex-col items-center justify-center gap-3 py-3 sm:py-6 lg:flex-row lg:gap-10">
         <ChessBoard
+          model={config.model}
+          turn={game.gameOver ? null : game.turn}
+          thinking={game.isAiThinking}
+          turnNumber={Math.floor(game.moves.length / 2)}
           captured={game.capturedSummary}
           squares={game.boardSquares}
           selectedSquare={game.selectedSquare}
@@ -75,19 +75,13 @@ export function PlaySession({
         />
 
         <MatchSidebar
-          model={config.model}
-          playerColor={game.playerColor}
-          turn={game.turn}
           isAiThinking={game.isAiThinking}
           isGameOver={game.gameOver !== null}
           aiError={game.aiError}
-          soundMuted={soundMuted}
           moves={game.moves}
-          onToggleSound={onToggleSound}
           onRetryAi={game.retryAiTurn}
           onNewGame={game.abortAndExit}
           onResign={game.resignMatch}
-          onSignOut={() => void handleSignOutClick()}
         />
       </section>
 

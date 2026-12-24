@@ -33,30 +33,33 @@ export function MoveHistory({ moves }: MoveHistoryProps) {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-[#D6D1C7] bg-[#FAF8F4]">
-      <div className="flex items-center justify-between border-b border-[#E5E0D8] px-3 py-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">
-          Move History
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex items-center justify-between pb-4">
+        <span className="font-serif text-3xl">
+          Move history
         </span>
         <span className="font-mono text-[11px] text-[#78716C]">
-          {moves.length} {moves.length === 1 ? "ply" : "plies"}
+          {moves.length} {moves.length === 1 ? "move" : "moves"}
         </span>
       </div>
 
+      <div className="grid grid-cols-[2.25rem_1fr_1fr] border-y border-rule px-3 py-2 text-xs font-medium text-stone-600">
+        <span>#</span><span>White</span><span>Black</span>
+      </div>
       <div
         ref={scrollRef}
-        className="max-h-44 flex-1 overflow-y-auto px-2 py-1.5 lg:max-h-none"
+        className="max-h-44 overflow-y-auto py-2 lg:max-h-none lg:flex-1"
       >
         {pairs.length === 0 ? (
           <p className="px-2 py-4 text-center text-xs text-[#78716C]">
             No moves played yet.
           </p>
         ) : (
-          <ol className="space-y-0.5 font-mono text-xs">
+          <ol className="space-y-0.5 font-mono text-sm">
             {pairs.map((pair) => (
               <li
                 key={pair.moveNumber}
-                className="grid grid-cols-[2.25rem_1fr_1fr] items-center rounded px-2 py-1 odd:bg-[#F7F5F0]"
+                className="grid grid-cols-[2.25rem_1fr_1fr] items-center rounded px-3 py-2 odd:bg-[#F7F5F0]"
               >
                 <span className="text-[#78716C]">{pair.moveNumber}.</span>
                 <span className="font-medium text-[#18181B]">{pair.white ?? ""}</span>
