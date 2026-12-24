@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Chess } from "chess.js";
 import { BoardView } from "@/components/chess/board-view";
 import { buildBoardSquares } from "@/lib/chess-helpers";
@@ -25,17 +25,21 @@ const openings = [
 export function OpeningPreview() {
   const [index, setIndex] = useState(0);
   const [ply, setPly] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState<boolean | null>(null);
   const { name, frames } = openings[index];
   const { squares, lastMove, notation } = frames[ply];
 
+  const startPreview = useCallback(() => {
+    setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+
   useEffect(() => {
+    if (playing === null) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setPlaying(!motion.matches);
-    sync();
     motion.addEventListener("change", sync);
     return () => motion.removeEventListener("change", sync);
-  }, []);
+  }, [playing]);
 
   useEffect(() => {
     if (!playing) return;
@@ -53,13 +57,14 @@ export function OpeningPreview() {
 
   return (
     <figure className="w-full max-w-[min(60dvh,480px)] lg:max-w-[min(72dvh,610px)]">
-      <BoardView squares={squares} lastMove={lastMove} />
+      <BoardView onReady={startPreview} squares={squares} lastMove={lastMove} />
       <figcaption className="mt-3 flex items-center justify-between gap-3 px-2">
         <div className="min-w-0">
           <p className="text-sm font-semibold">{name}</p>
           <p className="mt-1 whitespace-normal font-mono text-[10px] text-stone-600 sm:text-xs">{notation}</p>
         </div>
         <button
+          disabled={playing === null}
           aria-label={playing ? "Pause opening" : "Play opening"}
           onClick={() => setPlaying(value => !value)}
           className="shrink-0 rounded-lg px-3 py-3 text-xs font-medium text-stone-600 hover:bg-pine/5 hover:text-pine"

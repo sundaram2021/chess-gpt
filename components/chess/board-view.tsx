@@ -6,10 +6,11 @@ import type { createBoardScene, Position } from "./board-scene";
 
 interface BoardViewProps extends Position {
   children?: ReactNode;
+  onReady?: () => void;
   onPieceClick?: (square: Square) => void;
 }
 
-export function BoardView({ children, onPieceClick, ...position }: BoardViewProps) {
+export function BoardView({ children, onPieceClick, onReady, ...position }: BoardViewProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<ReturnType<typeof createBoardScene> | null>(null);
   const [ready, setReady] = useState(false);
@@ -34,6 +35,7 @@ export function BoardView({ children, onPieceClick, ...position }: BoardViewProp
         `--tilt: ${view.tilt}deg`,
       ].join(";");
       setReady(true);
+      onReady?.();
     }).catch(fallback);
     return () => {
       active = false;
@@ -44,7 +46,7 @@ export function BoardView({ children, onPieceClick, ...position }: BoardViewProp
       el.parentElement?.removeAttribute("style");
       setReady(false);
     };
-  }, [unavailable]);
+  }, [unavailable, onReady]);
 
   const { squares, selected, checked, lastMove } = position;
   const preview = !onPieceClick;
