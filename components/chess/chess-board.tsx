@@ -50,7 +50,13 @@ export function ChessBoard({
         pieceColor={playerColor}
         pieces={playerColor === "w" ? captured.capturedByBlack : captured.capturedByWhite}
       />
-      <BoardView squares={squares} selected={selectedSquare} checked={checkedKingSquare} lastMove={lastMove}>
+      <BoardView
+        squares={squares}
+        selected={selectedSquare}
+        checked={checkedKingSquare}
+        lastMove={lastMove}
+        onPieceClick={onSelectSquare}
+      >
         <div
           role="grid"
           aria-label="Chessboard"

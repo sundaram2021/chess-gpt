@@ -1,6 +1,6 @@
 import {
   BoxGeometry, DirectionalLight, Group, HemisphereLight, Mesh, MeshPhongMaterial,
-  PCFSoftShadowMap, PerspectiveCamera, Scene, WebGLRenderer, type Material,
+  PCFSoftShadowMap, PerspectiveCamera, Raycaster, Scene, Vector2, WebGLRenderer, type Material,
 } from "three";
 import { createPiece } from "./piece-model";
 import type { BoardSquareData } from "@/types/chess";
@@ -77,6 +77,7 @@ export function createBoardScene(canvas: HTMLCanvasElement) {
       const id = piece.color + piece.type;
       if (!models.has(id)) models.set(id, createPiece(piece.type, piece.color));
       const model = models.get(id)!.clone();
+      model.userData.square = square;
       pieces.add(model);
       model.position.copy(target.position);
       if (square === selected) model.position.y += .1;
@@ -105,6 +106,17 @@ export function createBoardScene(canvas: HTMLCanvasElement) {
   observer.observe(canvas);
   return {
     draw,
+    pieceAt(clientX: number, clientY: number): BoardSquareData["square"] | undefined {
+      const bounds = canvas.getBoundingClientRect();
+      const pointer = new Vector2(
+        2 * (clientX - bounds.left) / bounds.width - 1,
+        1 - 2 * (clientY - bounds.top) / bounds.height,
+      );
+      const ray = new Raycaster();
+      ray.setFromCamera(pointer, camera);
+      const [hit] = ray.intersectObjects(pieces.children);
+      return hit?.object.parent?.userData.square;
+    },
     dispose() {
       observer.disconnect();
       cancelAnimationFrame(frame);

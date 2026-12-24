@@ -2,14 +2,16 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { loadBooleanPref, saveBooleanPref } from "@/lib/storage-helpers";
+import type { Square } from "chess.js";
 import type { createBoardScene, Position } from "./board-scene";
 
 interface BoardViewProps extends Position {
   children: ReactNode;
   preview?: boolean;
+  onPieceClick?: (square: Square) => void;
 }
 
-export function BoardView({ children, preview, ...position }: BoardViewProps) {
+export function BoardView({ children, preview, onPieceClick, ...position }: BoardViewProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<ReturnType<typeof createBoardScene> | null>(null);
   const [enabled, setEnabled] = useState(false);
@@ -84,7 +86,18 @@ export function BoardView({ children, preview, ...position }: BoardViewProps) {
           </div>
         )}
       </div>
-      <div className={ready ? "board-stage is-3d" : "board-stage"}>
+      <div
+        className={ready ? "board-stage is-3d" : "board-stage"}
+        onClickCapture={event => {
+          // Raised pieces can cover a neighboring square. Keyboard clicks stay on the focused button.
+          if (!ready || !onPieceClick || event.detail === 0) return;
+          const square = scene.current?.pieceAt(event.clientX, event.clientY);
+          if (square) {
+            event.stopPropagation();
+            onPieceClick(square);
+          }
+        }}
+      >
         <canvas ref={canvas} aria-hidden="true" />
         {children}
       </div>
