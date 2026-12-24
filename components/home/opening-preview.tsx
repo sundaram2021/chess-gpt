@@ -57,7 +57,7 @@ export function OpeningPreview() {
       <figcaption className="mt-3 flex items-center justify-between gap-3 px-2">
         <div className="min-w-0">
           <p className="text-sm font-semibold">{name}</p>
-          <p className="mt-1 truncate font-mono text-[10px] text-stone-600 sm:text-xs">{notation}</p>
+          <p className="mt-1 whitespace-normal font-mono text-[10px] text-stone-600 sm:text-xs">{notation}</p>
         </div>
         <button
           aria-label={playing ? "Pause opening" : "Play opening"}
