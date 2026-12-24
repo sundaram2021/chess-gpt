@@ -93,7 +93,7 @@ export function MatchSetupModal({ open, onClose }: MatchSetupModalProps) {
   return (
     <dialog
       ref={dialog}
-      onCancel={onClose}
+      onClose={onClose}
       aria-labelledby="match-setup-title"
       className="m-auto max-h-[90dvh] w-[min(92vw,460px)] rounded-2xl bg-[#F7F5F0] text-[#18181B] shadow-xl backdrop:bg-black/40"
     >
@@ -109,7 +109,7 @@ export function MatchSetupModal({ open, onClose }: MatchSetupModalProps) {
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => dialog.current?.close()}
             aria-label="Close match setup"
             className="rounded-lg border border-[#D6D1C7] bg-[#EFECE6] size-9 text-xl font-medium text-[#57534E] hover:bg-[#E5E0D8]"
           >
