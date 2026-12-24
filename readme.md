@@ -1,23 +1,23 @@
 # ChessGPT
 
-Play chess against an OpenAI model from your ChatGPT account. Choose a sculpted 3D board or a flat 2D view. No API key required.
+Play a 3D chess match against an OpenAI model from your ChatGPT account. No API key required.
 
-![ChessGPT home showing the Italian Game on the 3D board](docs/chessgpt-home.png)
+![ChessGPT playing an opening on the homepage](docs/chessgpt-opening.gif)
+
+The homepage plays four openings one move at a time, with the notation below the board. Select **Pause** to study a position or **Play** to continue. The preview runs locally without contacting a model. [View a still image](docs/chessgpt-home.png).
 
 ## Play a match
 
-1. **Explore openings.** Use the arrows under the board to browse four opening positions and their notation. These are previews; matches start from the standard position.
-2. **Choose your opponent.** Sign in with ChatGPT, select **New match**, and choose a model available through Codex on your account. Some models offer a choice of reasoning effort.
-3. **Pick a side.** White moves first. Tap a piece to reveal legal moves, then tap a destination. On desktop, you can also drag and drop.
-4. **Continue later.** Close the tab and select **Resume match** in the same browser when you return.
+1. **Choose your opponent.** Sign in with ChatGPT, select **New match**, and choose a model available through Codex on your account. Some models offer a choice of reasoning effort.
+2. **Pick a side.** White moves first. Tap a piece to reveal legal moves, then tap a destination. On desktop, you can also drag and drop.
+3. **Continue later.** Close the tab and select **Resume match** in the same browser when you return.
 
 ![3D match after 1. e4 e5, with highlighted squares and move history](docs/chessgpt-match.png)
 
 ### Board and sound
 
-- Switch between **3D** and **2D** on the homepage or mid-game without resetting the position. The 3D view loads on demand with Three.js and falls back to 2D if WebGL 2 is unavailable. Reduced-motion preferences disable piece travel.
-- **Sound** toggles wooden taps for moves, a double knock for captures, and chimes for check and game end. The browser generates the sounds locally.
-- The browser remembers both preferences.
+- The 3D board uses Three.js and requires WebGL 2. If you prefer reduced motion, the opening starts paused and moves update without sliding.
+- Listen for distinct wooden taps for your move and the model’s reply, a quick clatter for captures, and soft chimes for check and game end. The browser generates the stereo sounds locally. Use **Sound** to mute them; your choice is saved in this browser.
 
 ## Run locally
 

@@ -13,7 +13,6 @@ const KEYS = {
   session: "chessgpt:session:v1",
   matchConfig: "chessgpt:match-config:v1",
   gameState: "chessgpt:game-state:v1",
-  threeD: "chessgpt:3d:v1",
   soundMuted: "chessgpt:sound-muted:v1",
 } as const;
 
@@ -100,14 +99,14 @@ export function clearPersistedGameState(): void {
   window.localStorage.removeItem(KEYS.gameState);
 }
 
-export function loadBooleanPref(key: "soundMuted" | "threeD", fallback: boolean): boolean {
+export function loadBooleanPref(key: "soundMuted", fallback: boolean): boolean {
   if (!hasStorage()) return fallback;
   const raw = window.localStorage.getItem(KEYS[key]);
   if (raw === null) return fallback;
   return raw === "true";
 }
 
-export function saveBooleanPref(key: "soundMuted" | "threeD", value: boolean): void {
+export function saveBooleanPref(key: "soundMuted", value: boolean): void {
   if (!hasStorage()) return;
   try {
     window.localStorage.setItem(KEYS[key], value ? "true" : "false");

@@ -1,28 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { loadBooleanPref, saveBooleanPref } from "@/lib/storage-helpers";
 import type { Square } from "chess.js";
 import type { createBoardScene, Position } from "./board-scene";
 
 interface BoardViewProps extends Position {
-  children: ReactNode;
-  preview?: boolean;
+  children?: ReactNode;
   onPieceClick?: (square: Square) => void;
 }
 
-export function BoardView({ children, preview, onPieceClick, ...position }: BoardViewProps) {
+export function BoardView({ children, onPieceClick, ...position }: BoardViewProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<ReturnType<typeof createBoardScene> | null>(null);
-  const [enabled, setEnabled] = useState(false);
   const [ready, setReady] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
 
-  useEffect(() => setEnabled(loadBooleanPref("threeD", true)), []);
-
   useEffect(() => {
     const el = canvas.current;
-    if (!el || !enabled || unavailable) return;
+    if (!el || unavailable) return;
     let active = true;
     const fallback = () => {
       if (active) setUnavailable(true);
@@ -49,58 +44,38 @@ export function BoardView({ children, preview, onPieceClick, ...position }: Boar
       el.parentElement?.removeAttribute("style");
       setReady(false);
     };
-  }, [enabled, unavailable]);
+  }, [unavailable]);
 
   const { squares, selected, checked, lastMove } = position;
+  const preview = !onPieceClick;
   const from = lastMove?.from;
   const to = lastMove?.to;
   useEffect(() => {
     if (ready) {
-      scene.current?.draw({ squares, selected, checked, lastMove: from && to ? { from, to } : null });
+      scene.current?.draw({ squares, preview, selected, checked, lastMove: from && to ? { from, to } : null });
     }
-  }, [ready, squares, selected, checked, from, to]);
+  }, [ready, squares, preview, selected, checked, from, to]);
 
   return (
-    <>
-      <div className="mb-1 flex items-center justify-between gap-3">
-        <span className="font-mono text-[10px] tracking-[.14em] text-stone-600 uppercase">
-          {preview ? "Opening library" : "Board view"}
-        </span>
-        {unavailable ? (
-          <span className="text-xs text-stone-600">2D · WebGL unavailable</span>
-        ) : (
-          <div role="group" aria-label="Board view" className="flex rounded-full border border-rule bg-[#ecece5] p-0.5">
-            {[true, false].map(value => (
-              <button
-                key={String(value)}
-                aria-pressed={enabled === value}
-                onClick={() => {
-                  setEnabled(value);
-                  saveBooleanPref("threeD", value);
-                }}
-                className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-stone-600 aria-pressed:bg-pine aria-pressed:text-white"
-              >
-                {value ? "3D" : "2D"}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      <div
-        className={ready ? "board-stage is-3d" : "board-stage"}
-        onClickCapture={event => {
-          // Raised pieces can cover a neighboring square. Keyboard clicks stay on the focused button.
-          if (!ready || !onPieceClick || event.detail === 0) return;
-          const square = scene.current?.pieceAt(event.clientX, event.clientY);
-          if (square) {
-            event.stopPropagation();
-            onPieceClick(square);
-          }
-        }}
-      >
-        <canvas ref={canvas} aria-hidden="true" />
-        {children}
-      </div>
-    </>
+    <div
+      className={ready ? "board-stage is-3d" : "board-stage"}
+      onClickCapture={event => {
+        // Raised pieces can cover a neighboring square. Keyboard clicks stay on the focused button.
+        if (!ready || !onPieceClick || event.detail === 0) return;
+        const square = scene.current?.pieceAt(event.clientX, event.clientY);
+        if (square) {
+          event.stopPropagation();
+          onPieceClick(square);
+        }
+      }}
+    >
+      <canvas ref={canvas} aria-hidden="true" />
+      {ready && children}
+      {!ready && (
+        <div role="status" className="absolute inset-0 grid place-items-center text-center text-sm text-stone-600">
+          {unavailable ? "Couldn’t load the board. Enable WebGL 2 and reload the page." : "Setting up the board…"}
+        </div>
+      )}
+    </div>
   );
 }

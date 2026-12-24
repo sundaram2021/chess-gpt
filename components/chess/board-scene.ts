@@ -9,6 +9,7 @@ export interface Position {
   squares: BoardSquareData[];
   selected?: string | null;
   checked?: string | null;
+  preview?: boolean;
   lastMove?: { from: string; to: string } | null;
 }
 
@@ -59,7 +60,7 @@ export function createBoardScene(canvas: HTMLCanvasElement) {
 
   let frame = 0;
   let previousMove: Position["lastMove"];
-  function draw({ squares, selected, checked, lastMove }: Position) {
+  function draw({ squares, selected, checked, lastMove, preview }: Position) {
     cancelAnimationFrame(frame);
     pieces.clear();
     const animate = lastMove && previousMove !== undefined && (lastMove.from !== previousMove?.from || lastMove.to !== previousMove.to)
@@ -68,7 +69,7 @@ export function createBoardScene(canvas: HTMLCanvasElement) {
     const from = animate ? squares.findIndex(s => s.square === lastMove.from) : -1;
     squares.forEach(({ square, piece, isLight }, i) => {
       const target = tiles[i];
-      const last = lastMove?.from === square || lastMove?.to === square;
+      const last = !preview && (lastMove?.from === square || lastMove?.to === square);
       target.material.color.setHex(
         square === checked ? 0xc85847 : square === selected ? 0xb1cb91 :
         last ? (isLight ? 0xe8d18a : 0xb5a55d) : isLight ? 0xe4d5b9 : 0x557b69
@@ -84,8 +85,8 @@ export function createBoardScene(canvas: HTMLCanvasElement) {
       if (from >= 0 && lastMove?.to === square) {
         const start = performance.now();
         const step = (now: number) => {
-          const t = Math.min(1, Math.max(0, (now - start) / 200));
-          model.position.lerpVectors(tiles[from].position, target.position, t * (2 - t));
+          const t = Math.min(1, Math.max(0, (now - start) / (preview ? 570 : 200)));
+          model.position.lerpVectors(tiles[from].position, target.position, t * t * (3 - 2 * t));
           model.position.y += Math.sin(t * Math.PI) * .23;
           renderer.render(scene, camera);
           if (t < 1) frame = requestAnimationFrame(step);

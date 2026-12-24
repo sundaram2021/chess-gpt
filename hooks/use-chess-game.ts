@@ -69,9 +69,9 @@ export function useChessGame({
       if (nextChess.isGameOver()) playChessSound("game-over", soundMuted);
       else if (nextChess.inCheck()) playChessSound("check", soundMuted);
       else if (isCapture) playChessSound("capture", soundMuted);
-      else playChessSound("move", soundMuted);
+      else playChessSound(nextChess.turn() === playerColor ? "reply" : "move", soundMuted);
     },
-    [soundMuted],
+    [playerColor, soundMuted],
   );
 
   const handleApplyAiMove = useCallback(

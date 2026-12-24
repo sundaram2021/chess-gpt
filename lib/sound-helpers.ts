@@ -1,63 +1,79 @@
-export type ChessSoundKind = "move" | "capture" | "check" | "game-over";
+export type ChessSoundKind = "move" | "reply" | "capture" | "check" | "game-over";
 
-let audioContext: AudioContext | null = null;
+let context: AudioContext | undefined;
+const sounds = new Map<ChessSoundKind, AudioBuffer>();
 
-function getAudioContext(): AudioContext | null {
-  if (typeof window === "undefined") return null;
-  const AudioCtx = window.AudioContext;
-  if (!AudioCtx) return null;
-  if (!audioContext) {
-    audioContext = new AudioCtx();
+function makeSound(ctx: AudioContext, kind: ChessSoundKind) {
+  const duration = kind === "game-over" ? 1.35 : kind === "check" ? .85 : .45;
+  const buffer = ctx.createBuffer(2, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+  const left = buffer.getChannelData(0);
+  const right = buffer.getChannelData(1);
+
+  // Each impact excites a short, bright piece sound and a lower board resonance.
+  function strike(start: number, pitch: number, level: number, pan: number) {
+    const offset = Math.floor(start * ctx.sampleRate);
+    let noise = 0;
+    for (let i = offset; i < buffer.length; i++) {
+      const t = (i - offset) / ctx.sampleRate;
+      const phase = 2 * Math.PI * pitch * t;
+      noise = .64 * noise + .36 * (Math.random() * 2 - 1);
+      const attack = noise * Math.exp(-185 * t) * 2.7;
+      const wood = Math.sin(phase) * Math.exp(-43 * t)
+        + .68 * Math.sin(phase * 2.34) * Math.exp(-66 * t)
+        + .34 * Math.sin(phase * 5.12) * Math.exp(-110 * t);
+      const board = .65 * Math.sin(2 * Math.PI * 164 * t) * Math.exp(-29 * t);
+      const sample = level * (attack + wood + board) * Math.min(1, t * 3100);
+      left[i] += sample * (1 - pan);
+      right[i] += sample * (1 + pan);
+    }
   }
-  if (audioContext.state === "suspended") {
-    void audioContext.resume();
-  }
-  return audioContext;
-}
 
-// Blend a short contact transient with the decaying resonances of a wooden board.
-function knock(ctx: AudioContext, start: number, pitch: number, volume: number) {
-  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .16), ctx.sampleRate);
-  const samples = buffer.getChannelData(0);
-  for (let i = 0; i < samples.length; i++) {
-    const t = i / ctx.sampleRate;
-    const phase = 2 * Math.PI * pitch * t;
-    const click = (Math.random() - .5) * Math.exp(-480 * t);
-    const body = Math.sin(phase) * Math.exp(-45 * t);
-    const rim = Math.sin(phase * 2.71) * Math.exp(-90 * t);
-    samples[i] = volume * (click + body + .48 * rim);
+  function bell(start: number, pitch: number, level: number) {
+    const offset = Math.floor(start * ctx.sampleRate);
+    for (let i = offset; i < buffer.length; i++) {
+      const t = (i - offset) / ctx.sampleRate;
+      const phase = 2 * Math.PI * pitch * t;
+      const ring = Math.sin(phase) + .32 * Math.sin(phase * 2.01) * Math.exp(-8 * t)
+        + .14 * Math.sin(phase * 4.13) * Math.exp(-15 * t);
+      const note = level * ring * Math.exp(-9 * t) * Math.min(1, t * 180);
+      left[i] += note;
+      right[i] += note;
+    }
   }
-  const source = ctx.createBufferSource();
-  source.buffer = buffer;
-  source.connect(ctx.destination);
-  source.start(start);
-}
 
-function chime(ctx: AudioContext, start: number, frequency: number) {
-  const tone = ctx.createOscillator();
-  tone.frequency.value = frequency;
-  const envelope = ctx.createGain();
-  envelope.gain.setValueAtTime(0, start);
-  envelope.gain.linearRampToValueAtTime(.075, start + .012);
-  envelope.gain.exponentialRampToValueAtTime(.0001, start + .55);
-  tone.connect(envelope).connect(ctx.destination);
-  tone.start(start);
-  tone.stop(start + .56);
+  if (kind === "capture") {
+    strike(0, 840, .13, -.22);
+    strike(.052, 535, .19, .1);
+    strike(.093, 312, .22, .16);
+  } else {
+    const reply = kind === "reply";
+    strike(0, reply ? 690 : 805, .065, reply ? .12 : -.12);
+    strike(.022, reply ? 365 : 445, .21, reply ? -.08 : .08);
+  }
+  if (kind === "check") {
+    bell(.075, 659.25, .088);
+    bell(.165, 987.77, .075);
+  }
+  if (kind === "game-over") {
+    [293.66, 440, 587.33, 739.99, 880].forEach((hz, i) => bell(.085 + i * .105, hz, .095 - i * .008));
+  }
+
+  // Quiet, staggered early reflections widen the sound without a long echo.
+  const delay = Math.round(.026 * ctx.sampleRate);
+  for (let i = delay + 75; i < buffer.length; i++) {
+    left[i] += right[i - delay] * .18;
+    right[i] += left[i - delay - 75] * .16;
+  }
+  return buffer;
 }
 
 export function playChessSound(kind: ChessSoundKind, muted: boolean): void {
-  if (muted) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  if (kind === "capture") {
-    knock(ctx, now, 540, .19);
-    knock(ctx, now + .075, 234, .32);
-    return;
-  }
-  knock(ctx, now, 325 + Math.random() * 30, .24);
-  if (kind === "check") chime(ctx, now + .06, 784);
-  if (kind === "game-over") {
-    [392, 494, 587, 784].forEach((hz, i) => chime(ctx, now + .09 * (i + 1), hz));
-  }
+  if (muted || typeof window === "undefined" || !window.AudioContext) return;
+  const ctx = context ??= new AudioContext();
+  if (ctx.state === "suspended") void ctx.resume();
+  if (!sounds.has(kind)) sounds.set(kind, makeSound(ctx, kind));
+  const source = ctx.createBufferSource();
+  source.buffer = sounds.get(kind)!;
+  source.connect(ctx.destination);
+  source.start();
 }

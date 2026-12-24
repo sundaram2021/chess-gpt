@@ -72,15 +72,10 @@ button:not(:disabled), select:not(:disabled) {
   box-shadow: 0 4px 10px #132d2124;
 }
 
-.board-frame {
-  overflow: hidden;
-  border-radius: 8px;
-  box-shadow: 0 0 0 1px #203e3026, 0 16px 36px -16px #203e3040;
-}
-
 .board-stage {
   position: relative;
   container-type: inline-size;
+  aspect-ratio: 10.4 / 8.8;
 }
 
 .board-stage canvas {
